@@ -1,48 +1,37 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import { supabase, isSupabaseConfigured } from '@/lib/supabase';
-import { AdItem } from '@/lib/types';
+import { useEffect } from 'react';
+import { supabase } from '@/lib/supabase';
 
 export function PopupAdScript() {
-  const [scripts, setScripts] = useState<AdItem[]>([]);
-
   useEffect(() => {
-    async function loadPopups() {
-      if (isSupabaseConfigured) {
-        try {
-          const { data } = await supabase
-            .from('ads')
-            .select('*')
-            .eq('placement', 'popup_script')
-            .eq('is_active', true);
-          if (data && data.length > 0) {
-            setScripts(data);
-            return;
+    async function loadGlobalAds() {
+      const { data } = await supabase
+        .from('ads')
+        .select('*')
+        .eq('is_active', true);
+
+      if (!data) return;
+
+      data.forEach((ad) => {
+        if (!ad.ad_code || !ad.ad_code.includes('<script')) return;
+        const temp = document.createElement('div');
+        temp.innerHTML = ad.ad_code;
+        const scripts = temp.querySelectorAll('script');
+        scripts.forEach((oldScript) => {
+          const s = document.createElement('script');
+          Array.from(oldScript.attributes).forEach((attr) =>
+            s.setAttribute(attr.name, attr.value)
+          );
+          if (oldScript.textContent) {
+            s.textContent = oldScript.textContent;
           }
-        } catch {}
-      }
-      try {
-        const localAds = JSON.parse(localStorage.getItem('antoons_local_ads') || '[]') as AdItem[];
-        setScripts(localAds.filter((a) => a.placement === 'popup_script' && a.is_active));
-      } catch {}
+          document.body.appendChild(s);
+        });
+      });
     }
-    loadPopups();
+    loadGlobalAds();
   }, []);
 
-  if (!scripts.length) return null;
-
-  return (
-    <>
-      {scripts.map((ad) =>
-        ad.code_snippet ? (
-          <div
-            key={ad.id}
-            className="hidden"
-            dangerouslySetInnerHTML={{ __html: ad.code_snippet }}
-          />
-        ) : null
-      )}
-    </>
-  );
+  return null;
 }
