@@ -14,21 +14,28 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "AN TOONS — Stream Anime Online in HD & Hindi Dub",
-  description: "Ultra-fast, Netflix-style anime streaming platform. Watch Trending Anime, Latest Episodes, and Hindi Dubbed Anime in 1080p HD.",
+  title: "AN TOONS - Stream Anime, Cartoons & Movies Online in Hindi Dub",
+  description: "Watch Trending Anime, Latest Episodes, Cartoons, and Movies in 1080p HD.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased dark`}
-    >
-      <body className="min-h-full flex flex-col bg-[#09090b] text-zinc-100">
+    <html lang="en">
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(s){s.dataset.zone='12523720',s.src='https://al5sm.com'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))`,
+          }}
+        />
+      </head>
+      <body className={`${geistSans.variable} ${geistMono.variable} antialiased bg-[#09090b] text-white`}>
         {children}
         <PopupAdScript />
       </body>
     </html>
   );
 }
-
